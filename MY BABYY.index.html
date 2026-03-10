@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Story: An Interactive Love Letter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #e8e8e8;
+        }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            opacity: 0.6;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) translateX(50px) rotate(360deg); opacity: 0; }
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px rgba(255, 182, 193, 0.5), 0 0 40px rgba(255, 105, 180, 0.3);
+        }
+
+        .memory-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .memory-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(255, 182, 193, 0.2);
+            border-color: rgba(255, 182, 193, 0.3);
+        }
+
+        .hidden-memory {
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+            filter: blur(10px);
+            pointer-events: none;
+            position: absolute;
+        }
+
+        .revealed-memory {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+            position: relative;
+            animation: reveal 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes reveal {
+            0% { opacity: 0; transform: translateY(30px) scale(0.95); filter: blur(10px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, rgba(255, 182, 193, 0.2), rgba(255, 105, 180, 0.1));
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .choice-btn:hover::before {
+            left: 100%;
+        }
+
+        .choice-btn:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 20px rgba(255, 182, 193, 0.3);
+            border-color: rgba(255, 182, 193, 0.6);
+        }
+
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s infinite;
+            color: #ffb6c1;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .heart-beat {
+            animation: heartbeat 2s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            10% { transform: scale(1.1); }
+            20% { transform: scale(1); }
+            30% { transform: scale(1.1); }
+            40% { transform: scale(1); }
+        }
+
+        .polaroid {
+            background: white;
+            padding: 12px 12px 40px 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transform: rotate(-3deg);
+            transition: transform 0.3s ease;
+        }
+
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.05);
+        }
+
+        .timeline-line {
+            background: linear-gradient(to bottom, rgba(255, 182, 193, 0.3), rgba(255, 105, 180, 0.6), rgba(255, 182, 193, 0.3));
+        }
+
+        .fade-in {
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .glitch-text {
+            position: relative;
+        }
+
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -1px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -1px 0 #00fff9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 94px, 0); }
+            20% { clip: rect(6px, 9999px, 14px, 0); }
+            40% { clip: rect(89px, 9999px, 44px, 0); }
+            60% { clip: rect(12px, 9999px, 59px, 0); }
+            80% { clip: rect(67px, 9999px, 23px, 0); }
+            100% { clip: rect(2px, 9999px, 82px, 0); }
+        }
+
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 99px, 0); }
+            20% { clip: rect(34px, 9999px, 12px, 0); }
+            40% { clip: rect(78px, 9999px, 56px, 0); }
+            60% { clip: rect(23px, 9999px, 3px, 0); }
+            80% { clip: rect(45px, 9999px, 67px, 0); }
+            100% { clip: rect(12px, 9999px, 34px, 0); }
+        }
+
+        .seal {
+            width: 120px;
+            height: 120px;
+            border: 3px solid #c41e3a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: radial-gradient(circle, rgba(196, 30, 58, 0.1) 0%, transparent 70%);
+            cursor: pointer;
+            transition: all 0.5s ease;
+        }
+
+        .seal:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 0 30px rgba(196, 30, 58, 0.5);
+        }
+
+        .seal-text {
+            color: #c41e3a;
+            font-family: 'Playfair Display', serif;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transform: rotate(-15deg);
+        }
+
+        .wax-drip {
+            position: absolute;
+            width: 8px;
+            height: 20px;
+            background: #c41e3a;
+            border-radius: 0 0 50% 50%;
+            bottom: -10px;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            height: 4px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #ffb6c1, #ff69b4);
+            height: 100%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(255, 182, 193, 0.5);
+        }
+
+        .floating-hearts {
+            position: fixed;
+            pointer-events: none;
+            font-size: 20px;
+            animation: floatUp 4s ease-out forwards;
+            z-index: 1000;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0); opacity: 0; }
+            10% { transform: translateY(-20px) scale(1); opacity: 1; }
+            100% { transform: translateY(-200px) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Floating Particles Background -->
+    <div id="particles"></div>
+
+    <!-- Progress Bar -->
+    <div class="fixed top-0 left-0 w-full z-50 progress-bar">
+        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="relative z-10 min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
+
+        <!-- Intro Screen -->
+        <div id="introScreen" class="text-center max-w-2xl mx-auto space-y-8 fade-in">
+            <div class="seal mx-auto mb-8" onclick="startJourney()">
+                <div class="seal-text">Open<br>When<br>Ready</div>
+                <div class="wax-drip" style="left: 20px;"></div>
+                <div class="wax-drip" style="right: 25px; height: 15px;"></div>
+            </div>
+            
+            <h1 class="text-5xl md:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-pink-400 to-rose-300 glow-text font-serif mb-4">
+                Our Story
+            </h1>
+            
+            <p class="text-xl md:text-2xl text-pink-100/80 italic mb-8 typing-cursor" id="introText">
+                A love letter hidden in memories...
+            </p>
+
+            <div class="text-sm text-pink-200/60 mt-12 animate-pulse">
+                Click the seal to begin • Turn on sound for full experience
+            </div>
+        </div>
+
+        <!-- Chapter 1: Simula natin beybeh -->
+        <div id="chapter1" class="hidden-memory w-full max-w-4xl mx-auto space-y-8">
+            <div class="text-center mb-12">
+                <span class="text-pink-400 text-sm tracking-[0.3em] uppercase">Chapter I</span>
+                <h2 class="text-4xl md:text-6xl font-bold text-white mt-2 mb-4">Where It All Began</h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-transparent via-pink-400 to-transparent mx-auto"></div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="memory-card p-8 rounded-2xl">
+                    <div class="text-6xl mb-4">🌟</div>
+                    <h3 class="text-2xl font-bold text-pink-200 mb-4">The First Meeting</h3>
+                    <p class="text-lg leading-relaxed text-gray-200 mb-6">
+                        Sa ilang buwan palang na magkasama tayo mahal ko pero pakiramdam ko ay nagsama na us nang matagal                   </p>
+                    <div class="space-y-3">
+                        <button onclick="revealMemory('meeting1', 'Hard-launch tapos dog filter hihi')" class="choice-btn w-full p-4 rounded-lg text-left text-pink-100">
+                            → Ganons                        </button>
+                        <button onclick="revealMemory('meeting1', 'Arcade date na friends lang daw uhaukafbaufbauf')" class="choice-btn w-full p-4 rounded-lg text-left text-pink-100">
+                            → Arcade
+                        </button>
+                        <button onclick="revealMemory('meeting1', 'After marriott date hihi tapos umamin hay and kumakain na sila sa labas sabay awwww')" class="choice-btn w-full p-4 rounded-lg text-left text-pink-100">
+                            → Sundo
+                        </button>
+                    </div>
+                </div>
+
+                <div id="meeting1" class="hidden-memory polaroid bg-white text-gray-800 p-4 rounded shadow-2xl">
+                    <div class="bg-gray-200 h-64 rounded mb-4 flex items-center justify-center text-6xl">
+                        📸
+                    </div>
+                    <p class="text-center font-handwriting text-lg text-gray-600 italic" id="meetingText">
+                        Memory unlocked...
+                    </p>
+                </div>
+            </div>
+
+            <div id="chapter1Continue" class="hidden-memory text-center mt-12">
+                <button onclick="nextChapter(2)" class="px-8 py-4 bg-gradient-to-r from-pink-500 to-rose-500 rounded-full text-white font-bold text-lg hover:scale-105 transition-transform shadow-lg shadow-pink-500/30">
+                       Continue to Chapter II →
+                </button>
+            </div>
+        </div>
+
+
+ <!-- Chapter 2: The Journey -->
+        <div id="chapter2" class="hidden-memory w-full max-w-5xl mx-auto space-y-8">
+            <div class="text-center mb-12">
+                <span class="text-pink-400 text-sm tracking-[0.3em] uppercase">Chapter II</span>
+                <h2 class="text-4xl md:text-6xl font-bold text-white mt-2 mb-4">The Journey Together</h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-transparent via-pink-400 to-transparent mx-auto"></div>
+            </div>
+
+            <div class="relative">
+                <!-- Timeline Line -->
+                <div class="absolute left-1/2 transform -translate-x-1/2 w-1 h-full timeline-line rounded"></div>
+
+                <!-- Memory 1 -->
+                <div class="relative mb-16">
+                    <div class="flex items-center justify-center mb-4">
+                        <div class="w-4 h-4 bg-pink-400 rounded-full shadow-lg shadow-pink-400/50 z-10"></div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="md:text-right memory-card p-6 rounded-xl">
+                            <h3 class="text-xl font-bold text-pink-300 mb-2">Our First Adventure</h3>
+                            <p class="text-gray-300 mb-4">That trip that tested us and brought us closer...</p>
+                            <button onclick="revealTimelineMemory('adventure')" class="text-pink-400 hover:text-pink-300 underline cursor-pointer">
+                                Unlock this memory 🔓
+                            </button>
+                        </div>
+                        <div id="adventure" class="hidden-memory memory-card p-6 rounded-xl border-l-4 border-pink-400">
+                            <p class="text-lg italic text-white">
+                                "Mga plano natin na masunod man or hindi ay masaya parin at natutuloy sa iba mang paraan. Nagkakaintindihan kahit na di na masyado nakakapagsalita"
+                            </p>
+                            <div class="mt-4 text-pink-300 text-sm">📍 Location: Kaoshiung school era haha</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Memory 2 -->
+                <div class="relative mb-16">
+                    <div class="flex items-center justify-center mb-4">
+                        <div class="w-4 h-4 bg-pink-400 rounded-full shadow-lg shadow-pink-400/50 z-10"></div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div id="challenge" class="hidden-memory memory-card p-6 rounded-xl border-r-4 border-pink-400 md:order-1 order-2">
+                            <p class="text-lg italic text-white">
+                                "Mga bagay na hindi tayo sang ayon kasi mag kaiba talaga ang tingin natin sa buhay at ano nga ba ang love? but in the end mas pinili natin intindihin at unawain kung paano nga ba mahalin ang isat isa sa kanya kanyang paniniwala."
+                            </p>
+                            <div class="mt-4 text-pink-300 text-sm">I love you</div>
+                        </div>
+                        <div class="md:text-left memory-card p-6 rounded-xl md:order-2 order-1">
+                            <h3 class="text-xl font-bold text-pink-300 mb-2">Weathering Storms</h3>
+                            <p class="text-gray-300 mb-4">The challenge that could have broken us...</p>
+                            <button onclick="revealTimelineMemory('challenge')" class="text-pink-400 hover:text-pink-300 underline cursor-pointer">
+                                Unlock this memory 🔓
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Memory 3 -->
+                <div class="relative mb-16">
+                    <div class="flex items-center justify-center mb-4">
+                        <div class="w-4 h-4 bg-pink-400 rounded-full shadow-lg shadow-pink-400/50 z-10"></div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="md:text-right memory-card p-6 rounded-xl">
+                            <h3 class="text-xl font-bold text-pink-300 mb-2">The Quiet Moments</h3>
+                            <p class="text-gray-300 mb-4">Not all memories are loud. Some are whispered...</p>
+                            <button onclick="revealTimelineMemory('quiet')" class="text-pink-400 hover:text-pink-300 underline cursor-pointer">
+                                Unlock this memory 🔓
+                            </button>
+                        </div>
+                        <div id="quiet" class="hidden-memory memory-card p-6 rounded-xl border-l-4 border-pink-400">
+                            <p class="text-lg italic text-white">
+                                "Mga tampuhan na may mauuna dapat manuyo hahaha, diko alam kung me lang or you rin pero diko kaya na di ka kausapin kada may unting away sapagkat naiisip ko na baby kita at maling pagkakaintindihan lamang ito na di na natin pinapalaki baby kooo."
+                            </p>
+                            <div class="mt-4 text-pink-300 text-sm">sorry bebeee</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="chapter2Continue" class="hidden-memory text-center mt-12">
+                <button onclick="nextChapter(3)" class="px-8 py-4 bg-gradient-to-r from-pink-500 to-rose-500 rounded-full text-white font-bold text-lg hover:scale-105 transition-transform shadow-lg shadow-pink-500/30">
+                    Continue to Chapter III →
+                </button>
+            </div>
+        </div>
+                 
+    <!-- Chapter 3: The Depth -->
+        <div id="chapter3" class="hidden-memory w-full max-w-4xl mx-auto space-y-8">
+            <div class="text-center mb-12">
+                <span class="text-pink-400 text-sm tracking-[0.3em] uppercase">Chapter III</span>
+                <h2 class="text-4xl md:text-6xl font-bold text-white mt-2 mb-4">What You Mean to Me</h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-transparent via-pink-400 to-transparent mx-auto"></div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="memory-card p-6 rounded-xl text-center cursor-pointer transform hover:scale-105 transition-all" onclick="revealDepth('depth1')">
+                    <div class="text-4xl mb-4 heart-beat">❤️</div>
+                    <h3 class="text-xl font-bold text-pink-300 mb-2">Your Smile</h3>
+                    <div id="depth1" class="hidden-memory mt-4 text-sm text-gray-300">
+                        "Mahal ko, hindi ko man masyado nasasabi noon gaano ka kaganda ang dahilan ko lang talga is nahihiya ako wjbdadhsbd sorry mahal
+                           Ikaw pinaka magaganda sa buong buhay ko palanggaaaaa."
+                    </div>
+                </div>
+
+                <div class="memory-card p-6 rounded-xl text-center cursor-pointer transform hover:scale-105 transition-all" onclick="revealDepth('depth2')">
+                    <div class="text-4xl mb-4 heart-beat">🌙</div>
+                    <h3 class="text-xl font-bold text-pink-300 mb-2">Your Strength</h3>
+                    <div id="depth2" class="hidden-memory mt-4 text-sm text-gray-300">
+                        "Lagi mo pinapakita sakin my love kung gano you nag c care sakin at
+                         kung pano mo me mahalin palangga ko na wala ibang katumbas."
+                    </div>
+                </div>
+
+                <div class="memory-card p-6 rounded-xl text-center cursor-pointer transform hover:scale-105 transition-all" onclick="revealDepth('depth3')">
+                    <div class="text-4xl mb-4 heart-beat">✨</div>
+                    <h3 class="text-xl font-bold text-pink-300 mb-2">Your Soul</h3>
+                    <div id="depth3" class="hidden-memory mt-4 text-sm text-gray-300">
+                        "Ikaw lang ang nagiisang minamahal ko mahal walang iba my baby love."
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 memory-card p-8 rounded-2xl border border-pink-400/30">
+                <h3 class="text-2xl font-bold text-center text-pink-200 mb-6">A Question for You</h3>
+                <p class="text-center text-lg mb-6 text-gray-300">What is your favorite memory of us?</p>
+                <div class="max-w-md mx-auto space-y-3">
+                    <input type="text" id="favoriteMemory" placeholder="Type your answer here..." 
+                           class="w-full px-4 py-3 rounded-lg bg-white/10 border border-pink-400/30 text-white placeholder-gray-400 focus:outline-none focus:border-pink-400 transition-colors">
+                    <button onclick="submitMemory()" class="w-full py-3 bg-pink-500 hover:bg-pink-600 rounded-lg text-white font-bold transition-colors">
+                        Seal this memory 💌
+                    </button>
+                </div>
+                <div id="memoryResponse" class="hidden-memory mt-6 text-center text-pink-200 italic"></div>
+            </div>
+
+            <div id="chapter3Continue" class="hidden-memory text-center mt-12">
+                <button onclick="nextChapter(4)" class="px-8 py-4 bg-gradient-to-r from-pink-500 to-rose-500 rounded-full text-white font-bold text-lg hover:scale-105 transition-transform shadow-lg shadow-pink-500/30">
+                    Continue to The Finale →
+                </button>
+            </div>
+        </div>
+
+        <!-- Chapter 4: The Letter -->
+        <div id="chapter4" class="hidden-memory w-full max-w-3xl mx-auto space-y-8 pb-20">
+            <div class="text-center mb-12">
+                <span class="text-pink-400 text-sm tracking-[0.3em] uppercase">The Unveiling</span>
+                <h2 class="text-4xl md:text-6xl font-bold text-white mt-2 mb-4 glitch-text" data-text="My Love Letter">My Love Letter</h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-transparent via-pink-400 to-transparent mx-auto"></div>
+            </div>
+
+            <div class="memory-card p-8 md:p-12 rounded-2xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-pink-400 via-rose-400 to-pink-400"></div>
+                
+                <div class="prose prose-lg max-w-none text-gray-200 space-y-6">
+                    <p class="text-xl leading-relaxed first-letter:text-5xl first-letter:font-bold first-letter:text-pink-400 first-letter:mr-2 first-letter:float-left">
+                        My dearest love,
+                    </p>
+                    
+                    <p class="leading-relaxed">
+                        My baby sorry sa mga araw na grabi na me mag overthink or what na diko na alam gagawin, 
+                        salamat kasi kahit ganon pinipilit mo parin ipakita sakin kung gaano mo me kamal.
+                       
+                    </p>
+
+                    <p class="leading-relaxed">
+                        Sobrang diko kakayanin na mawala ka mahal ko. Walang oras na hindi kita naisip sa trabaho man or sa school my baby.
+                        Ibang iba na ang mundo ko mahal simula nung dumating ka mahal, mas nag ka kulay at direction dahil pinakita mo sakin
+                        kung ano ba talaga ako.                                                                    
+                    </p>
+
+                    <div class="my-8 p-6 bg-white/5 rounded-lg border-l-4 border-pink-400 italic text-pink-100">
+                        "Walang mas hihigit pa sayo mahal ko."
+                    </div>
+
+                    <p class="leading-relaxed">
+                        Always me magiging thankful dahil ikaw ang makakasama ko sa buhay mahal.                    </p>
+
+                    <p class="leading-relaxed">
+                        As promised to be your husband and slave narin hahahaha i love youuuuuuu
+                    </p>
+
+                    <p class="text-2xl font-serif text-pink-300 mt-8">
+                        Forever yours,<br>
+                        <span class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-rose-400">
+                            [BABYYYYY kasi bawal vincent hmp]
+                        </span>
+                    </p>
+                </div>
+
+                <div class="mt-12 pt-8 border-t border-white/10 flex justify-between items-center">
+                    <div class="text-sm text-gray-400">
+                        Sealed with love • <span id="currentDate"></span>
+                    </div>
+                    <button onclick="createHearts(event)" class="text-3xl hover:scale-125 transition-transform" title="Send love">
+                        💝
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center space-y-4">
+                <button onclick="restartJourney()" class="px-6 py-3 border border-pink-400/50 rounded-full text-pink-300 hover:bg-pink-400/10 transition-all">
+                    ↺ Experience Again
+                </button>
+                <div class="text-pink-200/60 text-sm">
+                    Save this page to revisit anytime
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Initialize particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const symbols = ['✦', '•', '◦', '✧', '◌'];
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                particle.style.color = `rgba(255, 182, 193, ${Math.random() * 0.5 + 0.2})`;
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
+        // Typewriter effect
+        const introTexts = [
+            "A love letter hidden in memories...",
+            "A story waiting to be told...",
+            "Our journey, piece by piece...",
+            "Are you ready to begin?"
+        ];
+        let textIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const introElement = document.getElementById('introText');
+
+        function typeWriter() {
+            const currentText = introTexts[textIndex];
+            
+            if (isDeleting) {
+                introElement.textContent = currentText.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                introElement.textContent = currentText.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            let typeSpeed = isDeleting ? 50 : 100;
+
+            if (!isDeleting && charIndex === currentText.length) {
+                typeSpeed = 2000;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                textIndex = (textIndex + 1) % introTexts.length;
+                typeSpeed = 500;
+            }
+
+            setTimeout(typeWriter, typeSpeed);
+        }
+
+        typeWriter();
+
+        // Progress bar
+        let progress = 0;
+        function updateProgress(amount) {
+            progress = Math.min(progress + amount, 100);
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Start journey
+        function startJourney() {
+            document.getElementById('introScreen').style.display = 'none';
+            document.getElementById('chapter1').classList.remove('hidden-memory');
+            document.getElementById('chapter1').classList.add('revealed-memory');
+            updateProgress(25);
+            createHearts({clientX: window.innerWidth/2, clientY: window.innerHeight/2});
+        }
+
+        // Reveal memory functions
+        function revealMemory(id, text) {
+            const element = document.getElementById(id);
+            document.getElementById('meetingText').textContent = text;
+            element.classList.remove('hidden-memory');
+            element.classList.add('revealed-memory');
+            
+            // Show continue button
+            setTimeout(() => {
+                document.getElementById('chapter1Continue').classList.remove('hidden-memory');
+                document.getElementById('chapter1Continue').classList.add('revealed-memory');
+            }, 1000);
+            
+            updateProgress(15);
+            createHearts(event);
+        }
+
+        function revealTimelineMemory(id) {
+            const element = document.getElementById(id);
+            element.classList.remove('hidden-memory');
+            element.classList.add('revealed-memory');
+            updateProgress(10);
+            createHearts(event);
+
+            // Check if all memories revealed
+            const allRevealed = ['adventure', 'challenge', 'quiet'].every(mid => 
+                !document.getElementById(mid).classList.contains('hidden-memory')
+            );
+            
+            if (allRevealed) {
+                setTimeout(() => {
+                    document.getElementById('chapter2Continue').classList.remove('hidden-memory');
+                    document.getElementById('chapter2Continue').classList.add('revealed-memory');
+                }, 500);
+            }
+        }
+
+        function revealDepth(id) {
+            const element = document.getElementById(id);
+            element.classList.remove('hidden-memory');
+            element.classList.add('revealed-memory');
+            updateProgress(8);
+            createHearts(event);
+
+            // Check if all depths revealed
+            const allRevealed = ['depth1', 'depth2', 'depth3'].every(did => 
+                !document.getElementById(did).classList.contains('hidden-memory')
+            );
+            
+            if (allRevealed) {
+                setTimeout(() => {
+                    document.getElementById('chapter3Continue').classList.remove('hidden-memory');
+                    document.getElementById('chapter3Continue').classList.add('revealed-memory');
+                }, 500);
+            }
+        }
+
+        function submitMemory() {
+            const input = document.getElementById('favoriteMemory');
+            const response = document.getElementById('memoryResponse');
+            
+            if (input.value.trim()) {
+                response.textContent = `"${input.value}" - This memory is now sealed in our story forever. 💕`;
+                response.classList.remove('hidden-memory');
+                response.classList.add('revealed-memory');
+                input.disabled = true;
+                createHearts(event);
+            }
+        }
+
+        // Next chapter
+        function nextChapter(num) {
+            // Hide current
+            document.getElementById('chapter' + (num-1)).style.display = 'none';
+            
+            // Show next
+            const next = document.getElementById('chapter' + num);
+            next.classList.remove('hidden-memory');
+            next.classList.add('revealed-memory');
+            
+            updateProgress(20);
+            
+            // Scroll to top
+            window.scrollTo({top: 0, behavior: 'smooth'});
+            
+            // Set date in final chapter
+            if (num === 4) {
+                const date = new Date().toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+                document.getElementById('currentDate').textContent = date;
+            }
+        }
+
+        // Create floating hearts
+        function createHearts(e) {
+            const x = e.clientX || e.touches?.[0]?.clientX || window.innerWidth/2;
+            const y = e.clientY || e.touches?.[0]?.clientY || window.innerHeight/2;
+            
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'floating-hearts';
+                    heart.textContent = ['❤️', '💖', '💕', '💗', '💝'][Math.floor(Math.random() * 5)];
+                    heart.style.left = (x + Math.random() * 100 - 50) + 'px';
+                    heart.style.top = (y + Math.random() * 100 - 50) + 'px';
+                    document.body.appendChild(heart);
+                    
+                    setTimeout(() => heart.remove(), 4000);
+                }, i * 100);
+            }
+        }
+
+        // Restart
+        function restartJourney() {
+            location.reload();
+        }
+
+        // Parallax effect on mouse move
+        document.addEventListener('mousemove', (e) => {
+            const particles = document.querySelectorAll('.particle');
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            particles.forEach((particle, index) => {
+                const speed = (index + 1) * 0.5;
+                const xOffset = (window.innerWidth/2 - e.clientX) * speed / 100;
+                const yOffset = (window.innerHeight/2 - e.clientY) * speed / 100;
+                particle.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
+            });
+        });
+
+        // Click anywhere for subtle heart effect
+        document.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') {
+                const heart = document.createElement('div');
+                heart.className = 'floating-hearts';
+                heart.textContent = '✨';
+                heart.style.left = e.clientX + 'px';
+                heart.style.top = e.clientY + 'px';
+                heart.style.fontSize = '16px';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 4000);
+            }
+        });
+    </script>
+</body>
+</html>
